@@ -1,0 +1,89 @@
+# Important: Read BCAT documentation for configuration help.
+description: vEPG - SRIOV-VLAN with HOT ResourceGroups.
+bcat_config_version: 4
+Mandatory Input Parameters:
+  # Below are the mandatory parameters that must be given for vEPG vnf to be deployed.
+  CEE/OpenStack Credentials:
+    Keystone Authentication URL: &auth_url https://openstack-int.corp.cellularatsea.com:5000/v3
+    Tenant: &tenant admin
+    Username: &user admin
+    Password: &password "w2pvHlj4VmwaGyF9XyYYmv1Z7lUkBQOsRdGG2Lkw"
+  vEPG Images:
+    EPG VRP Image: &epg_vrp_image
+      name: epg_vrp_cxp9026845_28r178yk1
+    EPG VSFO Image: &epg_vsfo_image
+      name: epg_vsfo_cxp9026845_28r178yk1
+  Availability Zones:
+    Zone 1:
+      name: nova
+  vEPG Dimensioning:
+    User Plane VM Count: &epg_vsfo_pp_count 2
+    Control Plane VM Count: &epg_vsfo_cp_count 2
+cee:
+  auth_url: *auth_url
+  create_bgw_ports: false
+  password: *password
+  tenant: *tenant
+  user: *user
+  port_security_enabled: false
+cloud:
+  openstack_version: victoria
+  target_cloud_system: cee
+affinity_rules:
+  zone1_az_affinity_group1:
+    policy: anti-affinity
+    vnfcs:
+    - instance_id: [1, 2]
+      vnfc: epg_vsfo_pp
+  flavors:
+  epg_vsfo_pp_flavor:
+    name: vepg_up_vsfo_16vcpu_24576MBmem_40GBdisk
+    tag: flavor
+    vcpus: 16
+    mem: 24576
+    vcpus_frwd: 8
+    disk: 40
+    meta:
+      "hw:cpu_policy": "dedicated"
+      "hw:mem_page_size": "1048576"
+      "hw:watchdog_action": "reset"
+      "hw:cpu_sockets": "1"
+  epg_vsfo_cp_flavor:
+    name: vepg_cp_vsfo_16vcpu_24576MBmem_40GBdisk
+    tag: flavor
+    vcpus: 16
+    mem: 24576
+    disk: 40
+    vcpus_frwd: 4
+    meta:
+      "hw:cpu_policy": "dedicated"
+      "hw:mem_page_size": "1048576"
+      "hw:watchdog_action": "reset"
+      "hw:cpu_sockets": "1"
+        flavor: epg_vsfo_pp_flavor
+        ifab_pgrp: 3
+        image: image_vsfo
+        tag: epg_vsfo_pp_rg
+        # intial count input for resourcegroup.
+        slots: [15,16]
+        type: vsfo
+        vfab_ports:
+        - {network: epg_VFAB-1, type: sriov, pgrp: 1}
+        - {network: epg_VFAB-2, type: sriov, pgrp: 1}
+        role: pp
+        default_number_of_instances: *epg_vsfo_pp_count
+        min_number_of_instances: 1
+        epg_vsfo_cp_flavor:
+    name: vepg_cp_vsfo_16vcpu_24576MBmem_40GBdisk
+    tag: flavor
+    vcpus: 16
+    mem: 24576
+    disk: 80
+    vcpus_frwd: 4
+    meta:
+      "hw:cpu_policy": "dedicated"
+      "hw:mem_page_size": "1048576"
+      "hw:watchdog_action": "reset"
+      "hw:cpu_sockets": "1"
+
+
